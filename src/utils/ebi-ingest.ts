@@ -28,7 +28,7 @@ export type IngestPayload = {
   content: string;
   thread_name: string;
   attachments: Array<{ filename: string; mimetype: string; data: string }>;
-  attachments_manifest: IngestAttachmentManifestEntry[];
+  attachments_manifest?: IngestAttachmentManifestEntry[];
   tags: string[];
 };
 
@@ -141,10 +141,9 @@ export async function prepareIngestRequest(
     content,
     thread_name: makeThreadName(project, source),
     attachments: [{ filename: file.filename, mimetype: file.mime, data: '' }],
-    attachments_manifest: [
-      { name: file.filename, status: 'embedded' },
-      ...attachmentManifest,
-    ],
+    // The relay expands a zip and matches the manifest against its members, so the
+    // bundle itself is never listed; only upstream files that failed to embed are.
+    ...(attachmentManifest.length ? { attachments_manifest: [...attachmentManifest] } : {}),
     tags: [sourceInfo.tag],
   };
   const estimatedBytes = estimateIngestRequestBytes(payload, attachmentDataLength);

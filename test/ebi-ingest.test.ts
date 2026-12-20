@@ -39,7 +39,7 @@ describe('Ebi Ingest', () => {
       mimetype: 'application/zip',
       data: btoa('same export bytes'),
     }]);
-    expect(body.attachments_manifest).toEqual([{ name: 'TeamsExport_bundle.zip', status: 'embedded' }]);
+    expect(body).not.toHaveProperty('attachments_manifest');
     expect(body.tags).toEqual(['teams-import']);
   });
 
@@ -82,7 +82,6 @@ describe('Ebi Ingest', () => {
     expect(body.tags).toEqual(['slack-import']);
     expect(body.thread_name).toBe('Slack import: Product Alpha');
     expect(body.attachments_manifest).toEqual([
-      { name: 'SlackExport_bundle.zip', status: 'embedded' },
       { name: 'Workspace A/general/plan.txt', status: 'linked' },
       { name: 'Workspace A/general/private.pdf', status: 'failed' },
     ]);
